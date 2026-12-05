@@ -2,199 +2,99 @@
 
 **Connecting Donors. Saving Lives.**
 
-e-Blood is a cross-platform Flutter app for blood donation and healthcare coordination in Nepal. It connects donors, hospitals, blood banks, NGOs and organizations on one platform, so patients can find blood quickly and donors can see the impact of what they give.
+e-Blood is a blood donation and healthcare coordination platform for Nepal. It connects donors, hospitals, blood banks, NGOs and organizations, so patients can find blood quickly and donors can see the impact of what they give.
 
-The app talks to the e-Blood Node.js backend over a REST API (see [API_DOCUMENTATION.md](API_DOCUMENTATION.md)).
-
-**Platforms:** Android · iOS · Web · Linux
+The platform has two parts: a cross-platform Flutter app (Android, iOS, Web, Linux) and a Node.js REST API backend.
 
 ---
 
-## Features
+## Repository layout
 
-### Accounts and roles
-- Multi-role registration: Donor, Hospital, Blood Bank, NGO, Organization and Business Partner
-- Email verification and a 3-step OTP forgot-password flow
-- Admin identity verification
-- Cascading Nepal location selectors (Province → District → Municipality)
+This repository keeps each part of the project on its own branch.
 
-### For donors
-- Dashboard with a donation eligibility countdown and a live availability switch
-- Donation history and report submission
-- Digital donor ID card
-- Certificates: view, download and open PDFs
-- Badges, achievements and monthly / all-time leaderboards
-- Donor invitations and notifications
-- Daily AI health tip
-
-### Finding and requesting blood
-- Live blood bank search with "Notify Me" stock alerts
-- Create, filter, accept, reject and cancel blood requests, normal and emergency
-- Emergency SOS blood requests
-- Nearby donor radar and smart donor matching by distance and blood type
-- Map explorer with clustered markers (flutter_map)
-
-### Blood banks, hospitals, NGOs and organizations
-- Blood bank inventory manager: add and reserve stock, low-stock and expiry alerts
-- Hospital, NGO and organization dashboards
-- Cold-chain transport: assign deliveries, update status (`ASSIGNED` → `DELIVERED`), push live GPS coordinates, log storage temperatures
-- Donation camps and events: browse, join or leave, create and publish
-- Certificate issuing, reissuing and revoking
-
-### Rewards and partners
-- Claim donor milestone rewards and promo codes
-- Business partners can create offers and redeem codes
-
-### AI assistant
-- Multi-turn chat with starter questions
-- English / Nepali language switcher
-- Healthcare knowledge base with search, categories and article feedback
-
-### Admin console
-- System statistics
-- Verification queues for Hospitals, Blood Banks, NGOs, Organizations and Businesses
-- Email queue and delivery status
-- Analytics: inventory, donor retention, request fulfilment, CSV and PDF export
+| Branch | Contents | Start here |
+|---|---|---|
+| [`main`](../../tree/main) | Project overview (this file) | You are here |
+| [`frontend`](../../tree/frontend) | Flutter app for Android, iOS, Web and Linux | README on the `frontend` branch |
+| [`backend`](../../tree/backend) | Node.js REST API | README on the `backend` branch |
 
 ---
 
-## Tech stack
+## How it fits together
 
-| Area | Packages |
-|---|---|
-| Framework | Flutter (Dart SDK `^3.13.2`) |
-| State management | `provider` |
-| Networking | `http`, `jwt_decoder` |
-| Local storage | `shared_preferences` |
-| Maps and location | `flutter_map`, `flutter_map_marker_cluster`, `latlong2`, `geolocator`, `geocoding` |
-| UI | `dropdown_search`, `loading_animation_widget`, `cupertino_icons` |
-| Files and i18n | `file_picker`, `intl` |
+```
+┌──────────────────────┐        HTTPS / JSON         ┌────────────────────┐
+│   Flutter app        │  ───────────────────────▶   │   Node.js API      │
+│   (frontend branch)  │  ◀───────────────────────   │   (backend branch) │
+│   Android · iOS ·    │     JWT bearer auth         │                    │
+│   Web · Linux        │                             │                    │
+└──────────────────────┘                             └────────────────────┘
+```
+
+The app authenticates with JWT bearer tokens and talks to the API for everything: requests, inventory, donor matching, certificates, notifications and the AI assistant.
 
 ---
 
-## Getting started
+## What the platform does
 
-### Prerequisites
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) with Dart `^3.13.2`
-- Android Studio or Xcode (for Android / iOS builds)
-- Chrome (for web)
-- A running e-Blood backend, or use the hosted production API
+**For donors**
+- Eligibility countdown and a live availability switch
+- Donation history, certificates and a digital donor ID card
+- Badges, achievements and leaderboards
+- Nearby blood requests, camps and invitations
 
-### Install
+**For patients and hospitals**
+- Normal and emergency (SOS) blood requests
+- Live blood bank search with stock alerts
+- Smart donor matching by distance and blood type
+- Request tracking from creation to fulfilment
+
+**For blood banks, NGOs and organizations**
+- Inventory management with low-stock and expiry alerts
+- Donation camps and events
+- Cold-chain delivery tracking with live GPS and temperature logs
+- Certificate issuing and revoking
+
+**For admins**
+- Verification queues for hospitals, blood banks, NGOs, organizations and businesses
+- Platform analytics: inventory, donor retention, request fulfilment, CSV and PDF export
+
+**For everyone**
+- AI assistant and healthcare knowledge base
+- English and Nepali language support, with Bikram Sambat date conversion
+- Nepal location selectors (Province → District → Municipality)
+
+---
+
+## Quick start
+
+1. Run the backend, or use the hosted API: `https://backend-9x7p.onrender.com/api`
+2. Switch to the `frontend` branch and follow its README to run the app:
 
 ```bash
 git clone <your-repo-url>
 cd <repo-folder>
+git checkout frontend
 flutter pub get
+flutter run -d chrome
 ```
 
-If the native platform folders are missing on your machine, generate them first:
-
-```bash
-flutter create --platforms=android,web,ios,linux .
-flutter pub get
-```
-
-### Run
-
-```bash
-flutter run -d chrome     # Web
-flutter run -d android    # Android
-flutter run -d ios        # iOS (macOS + Xcode required)
-flutter run -d linux      # Linux desktop
-```
-
-### Build
-
-```bash
-flutter build web
-flutter build apk --release
-flutter build appbundle --release
-```
-
----
-
-## Configuration
-
-The API base URL is resolved in this order:
-
-1. A runtime override set inside the app (Server Settings icon)
-2. `--dart-define=API_BASE_URL=...`
-3. Production URL, if `--dart-define=USE_PROD=true` is set or the app is a release build (unless `USE_LOCAL=true`)
-4. Local development URL
-
-| Environment | URL |
-|---|---|
-| Production | `https://backend-9x7p.onrender.com/api` |
-| Local (Android emulator) | `http://10.0.2.2:3001/api` |
-| Local (web, iOS simulator, desktop) | `http://localhost:3001/api` |
-
-Examples:
-
-```bash
-# Point at your own backend
-flutter run -d chrome --dart-define=API_BASE_URL=https://your-backend.example/api
-
-# Use production while debugging
-flutter run -d android --dart-define=USE_PROD=true
-```
-
-> The hosted production backend runs on Render and may take a short while to wake up on the first request. The request timeout is 45 seconds.
-
----
-
-## Project structure
-
-```
-lib/
-├── main.dart
-├── config/          # App config, theme, Firebase options
-├── models/          # Data models
-├── services/        # API client, auth, locale, preferences, offline cache, FCM
-├── theme/           # Theme and shared styled widgets
-├── widgets/         # Reusable widgets (loaders, error views, animated logo)
-└── screens/
-    ├── onboarding/      ├── auth/           ├── dashboard/
-    ├── donor/           ├── requests/       ├── availability/
-    ├── blood_bank/      ├── hospital/       ├── ngo/
-    ├── organization/    ├── business/       ├── camps/
-    ├── transport/       ├── certificates/   ├── map/
-    ├── notifications/   ├── ai/             ├── admin/
-    └── shared/
-assets/
-└── images/          # Logo and image assets
-```
+To run your own backend, switch to the `backend` branch and follow its README.
 
 ---
 
 ## API
 
-Base URL: `https://backend-9x7p.onrender.com/api`
-
-- Authentication: `Authorization: Bearer <JWT_TOKEN>`
-- Language: `Accept-Language: ne-NP` or `?lang=ne`
-- Rate limits: 60 req/min for AI chat, 100 req/min for other endpoints
-
-Full endpoint reference, including donor ID cards, gamification, SOS requests, smart matching, camps, admin analytics, the AI knowledge base and Bikram Sambat date conversion, is in [API_DOCUMENTATION.md](API_DOCUMENTATION.md).
-
----
-
-## Testing
-
-```bash
-flutter test
-flutter analyze
-```
+The REST API uses JWT bearer authentication and returns a consistent JSON response shape. The full endpoint reference lives with the code on the `frontend` branch in `API_DOCUMENTATION.md`.
 
 ---
 
 ## Contributing
 
 1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/your-feature`
+2. Create a feature branch from the branch you are changing (`frontend` or `backend`): `git checkout -b feature/your-feature`
 3. Commit your changes: `git commit -m "Add your feature"`
-4. Push the branch: `git push origin feature/your-feature`
-5. Open a pull request
+4. Push the branch and open a pull request against the same base branch
 
 ---
 
