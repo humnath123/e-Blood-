@@ -1,0 +1,11 @@
+{
+  "name": "e-Blood",
+  "short_name": "e-Blood",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFFDF8",
+  "theme_color": "#A50021",
+  "description": "Blood donation, blood bank inventory, emergency requests, and cold-chain delivery coordination.",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false
+}
